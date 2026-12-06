@@ -1,48 +1,79 @@
 from data_loader import get_port_risk_scores
-from graph_builder import build_network_graph
+from graph_builder import build_network_graph, print_adjacency_matrix
 from network_env import NetworkAttackEnv
-from random_agent import RandomAgent # Import the new baseline
-from stable_baselines3 import DQN
+from stable_baselines3 import DQN, PPO
+import networkx as nx
+import numpy as np
 
-def test_agent(agent, env, name="Agent"):
-    obs, info = env.reset()
-    done = False
-    path = [info['current_node']]
-    total_reward = 0
-    
-    while not done:
-        action, _ = agent.predict(obs, deterministic=True)
-        obs, reward, terminated, truncated, info = env.step(action)
-        path.append(info['current_node'])
-        total_reward += reward
-        done = terminated or truncated
-        
-    print(f"[{name}] Path: {' -> '.join(path)}")
-    print(f"[{name}] Total Reward: {total_reward:.2f}\n")
+class AblatedNetworkAttackEnv(NetworkAttackEnv):
+    def step(self, action):
+        self.current_step += 1
+        src, dst = self.edges[action]
+        if src != self.current_node or not self.graph[src][dst]['allowed'] or dst in self.visited_nodes:
+            reward = -10.0
+            terminated = False
+        else:
+            self.current_node = dst
+            self.visited_nodes.add(dst)
+            if dst == self.target_node:
+                reward = 100.0 # No risk multiplier!
+                terminated = True
+            else:
+                reward = -5.0
+                terminated = False
+        truncated = self.current_step >= self.max_steps
+        return self._get_obs(), reward, terminated, truncated, {"current_node": self.current_node}
+
+def test_bfs(env):
+    print("\n--- [Baseline] BFS Path Search ---")
+    try:
+        path = nx.shortest_path(env.graph, source=env.entry_node, target=env.target_node)
+        print(f"BFS Path: {' -> '.join(path)}")
+    except nx.NetworkXNoPath:
+        print("BFS: No path found.")
 
 def main():
-    print("--- 1. Processing Data (CICIDS2017) ---")
+    print("--- 1. Processing Data ---")
     risk_scores = get_port_risk_scores(None) 
     
-    print("\n--- 2. Building Network Graph ---")
+    print("\n--- 2. Building 8-Node Network Graph ---")
     G = build_network_graph(risk_scores)
+    print_adjacency_matrix(G)
     
-    print("\n--- 3. Initializing Sandbox ---")
     env = NetworkAttackEnv(G)
     
-    print("\n--- 4. Testing Baseline (Random Agent) ---")
-    random_agent = RandomAgent(env)
-    # Run 3 times to show it randomly fails or gets stuck
-    for i in range(1, 4):
-        test_agent(random_agent, env, name=f"Random Agent Run {i}")
+    test_bfs(env)
     
-    print("\n--- 5. Training Explorer Agent (DQN) ---")
-    model = DQN("MlpPolicy", env, verbose=0, learning_starts=50)
-    model.learn(total_timesteps=300)
-    print("Training complete.")
+    print("\n--- 3. Ablation Study (No Risk Scores) ---")
+    ab_env = AblatedNetworkAttackEnv(G)
+    ab_model = DQN("MlpPolicy", ab_env, verbose=0, learning_starts=200)
+    ab_model.learn(total_timesteps=3000)
+    print("Ablated Agent trained (Ignores risk scores).")
     
-    print("\n--- 6. Testing Trained DQN Agent ---")
-    test_agent(model, env, name="Trained DQN Agent")
+    print("\n--- 4. Full Model (With Risk Scores) ---")
+    full_model = DQN("MlpPolicy", env, verbose=0, learning_starts=200)
+    full_model.learn(total_timesteps=3000)
+    print("Full DQN Agent trained (Maximizes risk scores).")
+    
+    print("\n--- 5. Training PPO Defender Agent ---")
+    defender = PPO("MlpPolicy", env, verbose=0)
+    defender.learn(total_timesteps=2000)
+    
+    # Test Full Model Path
+    obs, info = env.reset()
+    done = False
+    full_path = [info['current_node']]
+    while not done:
+        action, _ = full_model.predict(obs, deterministic=True)
+        obs, reward, terminated, truncated, info = env.step(action)
+        full_path.append(info['current_node'])
+        done = terminated or truncated
+    print(f"\nTrained DQN Attack Path: {' -> '.join(full_path)}")
+    
+    print("\n--- 6. Defender Mitigation Simulation ---")
+    def_action, _ = defender.predict(obs, deterministic=True)
+    def_src, def_dst = env.edges[def_action]
+    print(f"Defender blocked edge: {def_src} -> {def_dst}")
 
 if __name__ == "__main__":
     main()
