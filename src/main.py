@@ -3,7 +3,6 @@ from graph_builder import build_network_graph, print_adjacency_matrix
 from network_env import NetworkAttackEnv
 from stable_baselines3 import DQN, PPO
 import networkx as nx
-import numpy as np
 
 class AblatedNetworkAttackEnv(NetworkAttackEnv):
     def step(self, action):
@@ -16,10 +15,14 @@ class AblatedNetworkAttackEnv(NetworkAttackEnv):
             self.current_node = dst
             self.visited_nodes.add(dst)
             if dst == self.target_node:
-                reward = 100.0 # No risk multiplier!
+                reward = 100.0 # No risk multiplier
                 terminated = True
             else:
-                reward = -5.0
+                out_edges = list(self.graph.out_edges(dst))
+                if len(out_edges) == 0:
+                    reward = -10.0
+                else:
+                    reward = 0.5
                 terminated = False
         truncated = self.current_step >= self.max_steps
         return self._get_obs(), reward, terminated, truncated, {"current_node": self.current_node}
@@ -33,33 +36,31 @@ def test_bfs(env):
         print("BFS: No path found.")
 
 def main():
-    print("--- 1. Processing Data ---")
-    risk_scores = get_port_risk_scores(None) 
+    print("--- 1. Processing Data (REAL CICIDS2017) ---")
+    # CHANGE THIS FILE NAME TO SWITCH DATASETS
+    risk_scores = get_port_risk_scores('Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv') 
     
     print("\n--- 2. Building 8-Node Network Graph ---")
     G = build_network_graph(risk_scores)
     print_adjacency_matrix(G)
     
     env = NetworkAttackEnv(G)
-    
     test_bfs(env)
     
     print("\n--- 3. Ablation Study (No Risk Scores) ---")
     ab_env = AblatedNetworkAttackEnv(G)
-    ab_model = DQN("MlpPolicy", ab_env, verbose=0, learning_starts=200)
-    ab_model.learn(total_timesteps=3000)
-    print("Ablated Agent trained (Ignores risk scores).")
+    ab_model = DQN("MlpPolicy", ab_env, verbose=0, learning_starts=5000, exploration_fraction=0.6)
+    ab_model.learn(total_timesteps=50000)
     
     print("\n--- 4. Full Model (With Risk Scores) ---")
-    full_model = DQN("MlpPolicy", env, verbose=0, learning_starts=200)
-    full_model.learn(total_timesteps=3000)
-    print("Full DQN Agent trained (Maximizes risk scores).")
+    full_model = DQN("MlpPolicy", env, verbose=0, learning_starts=5000, exploration_fraction=0.6)
+    full_model.learn(total_timesteps=50000)
     
     print("\n--- 5. Training PPO Defender Agent ---")
     defender = PPO("MlpPolicy", env, verbose=0)
-    defender.learn(total_timesteps=2000)
+    defender.learn(total_timesteps=5000)
     
-    # Test Full Model Path
+    # TEST FULL MODEL
     obs, info = env.reset()
     done = False
     full_path = [info['current_node']]
