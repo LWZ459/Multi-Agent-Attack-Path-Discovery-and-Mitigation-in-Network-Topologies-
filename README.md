@@ -10,6 +10,8 @@ This project implements a Multi-Agent Reinforcement Learning (MARL) system to si
 *   **The Explorer (Attacker):** Uses a **Deep Q-Network (DQN)** to navigate an 8-node network topology. It is trained to find the most vulnerable path to a critical database, using real-world risk scores extracted from the CICIDS2017 dataset.
 *   **The Defender:** Uses **Proximal Policy Optimization (PPO)** to observe the network and mitigate the attack by dynamically blocking network edges without disrupting benign traffic.
 
+*   **Note on Data Formatting:** The data_loader.py script is specifically designed to parse the official CICIDS2017 MachineLearningCSV format. Because network flow datasets vary wildly in structure, using a custom or unformatted CSV may require modifying the pandas column parsing in data_loader.py.
+
 ## 📂 Repository Structure
 ```text
 ├── data/                  # Place your CICIDS2017 CSV files here (e.g., Friday-WorkingHours...csv)
