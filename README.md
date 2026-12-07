@@ -50,6 +50,16 @@ Run the main script from the root directory:
 python src/main.py
 ```
 
+## 🧪 Unit Testing
+To ensure the Gymnasium environment and graph structures are functioning correctly, we have included unit tests.
+
+To run the tests, navigate to the src folder and execute:
+
+```bash
+cd src
+python -m unittest test_environment.py
+```
+
 ## 📊 How the Algorithm Works
 DQN Reward Shaping: The Explorer receives a reward of 100 * risk_score if it reaches the database, a penalty of -10 for hitting dead ends (like the file server), and a small positive reward +0.5 for exploring new nodes.
 
