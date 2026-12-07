@@ -28,11 +28,13 @@ To run this project, you need Python 3.8+ installed.
 ```bash
 git clone https://github.com/your-username/Multi-Agent-Attack-Path-Discovery.git
 cd Multi-Agent-Attack-Path-Discovery
+```
 
 2. Install the required dependencies:
 ```bash
 pip install -r requirements.txt
 (If you don't have a requirements.txt, run: pip install gymnasium networkx pandas pyarrow stable-baselines3 shimmy)
+```
 
 🚀 How to Run the Simulation
 Download the CICIDS2017 dataset from the Canadian Institute for Cybersecurity.
