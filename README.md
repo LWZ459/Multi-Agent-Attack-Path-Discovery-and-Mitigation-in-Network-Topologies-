@@ -20,6 +20,7 @@ This project implements a Multi-Agent Reinforcement Learning (MARL) system to si
 │   └── main.py            # Master script to train and test the DQN and PPO agents
 ├── README.md              # Project documentation
 └── requirements.txt       # Required Python libraries
+```
 ## 🛠️ Prerequisites & Installation
 To run this project, you need Python 3.8+ installed.
 
