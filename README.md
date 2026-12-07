@@ -20,17 +20,16 @@ This project implements a Multi-Agent Reinforcement Learning (MARL) system to si
 │   └── main.py            # Master script to train and test the DQN and PPO agents
 ├── README.md              # Project documentation
 └── requirements.txt       # Required Python libraries
-🛠️ Prerequisites & Installation
+## 🛠️ Prerequisites & Installation
 To run this project, you need Python 3.8+ installed.
 
-Clone the repository:
-
-bash
+1. Clone the repository:
+```bash
 git clone https://github.com/your-username/Multi-Agent-Attack-Path-Discovery.git
 cd Multi-Agent-Attack-Path-Discovery
-Install the required dependencies:
 
-bash
+2. Install the required dependencies:
+```bash
 pip install -r requirements.txt
 (If you don't have a requirements.txt, run: pip install gymnasium networkx pandas pyarrow stable-baselines3 shimmy)
 
