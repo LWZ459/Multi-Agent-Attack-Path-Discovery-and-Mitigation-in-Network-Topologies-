@@ -33,10 +33,11 @@ cd Multi-Agent-Attack-Path-Discovery
 2. Install the required dependencies:
 ```bash
 pip install -r requirements.txt
-(If you don't have a requirements.txt, run: pip install gymnasium networkx pandas pyarrow stable-baselines3 shimmy)
 ```
+(If you don't have a requirements.txt, run: pip install gymnasium networkx pandas pyarrow stable-baselines3 shimmy)
 
-🚀 How to Run the Simulation
+
+## 🚀 How to Run the Simulation
 Download the CICIDS2017 dataset from the Canadian Institute for Cybersecurity.
 
 Extract the MachineLearningCSV.zip folder and pick a dataset (e.g., Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv).
@@ -45,16 +46,18 @@ Place the CSV file in the root directory (or update the file path in src/main.py
 
 Run the main script from the root directory:
 
-bash
+```bash
 python src/main.py
-📊 How the Algorithm Works
+```
+
+## 📊 How the Algorithm Works
 DQN Reward Shaping: The Explorer receives a reward of 100 * risk_score if it reaches the database, a penalty of -10 for hitting dead ends (like the file server), and a small positive reward +0.5 for exploring new nodes.
 
 PPO Reward Hacking Prevention: The Defender is heavily penalized (-100) if it blocks critical benign traffic (e.g., the main router), ensuring it only blocks the attacker's path.
 
 Ablation Study: The code includes an AblatedNetworkAttackEnv which strips away the CICIDS2017 risk scores to prove that the real-world data is mathematically necessary for the AI to make intelligent decisions.
 
-📜 License
+## 📜 License
 This project is licensed under the MIT License.
 
 Copyright (c) 2026 Linwei Zheng & Johir Hossain
@@ -64,17 +67,6 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-text
-
-***
-
-### Final GitHub Checklist before you submit:
-1. **The 4 Files:** Ensure `data_loader.py`, `graph_builder.py`, `network_env.py`, and `main.py` are all inside the `src/` folder.
-2. **The Data:** Do NOT upload the huge CSV files to GitHub. Just tell the professor in the README where to download them.
-3. **The License:** If you want, you can also create a separate file named `LICENSE` in the main folder and paste the MIT License text into it (GitHub will then automatically show a "MIT License" badge on your repo). 
-
-You are officially done! Your code is open-source, documented, and your slides are ready. Good luck with the presentation!
 
 google slide link:
 
