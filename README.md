@@ -1,89 +1,93 @@
+```markdown
 # Multi-Agent Attack Path Discovery & Mitigation
 
-**Course:** CSc 59867-E: Senior Project II (Fall 2026)
-**Team:** Linwei Zheng & Johir Hossain
+**Course:** CSc 59867-E: Senior Project II (Fall 2026)  
+**Team:** Linwei Zheng & Johir Hossain  
 **Institution:** The City College of New York (CUNY)
 
-## 📌 Project Overview
-This project implements a Multi-Agent Reinforcement Learning (MARL) system to simulate network attacks and automated defense. 
+## Project Overview
+This project implements a Multi-Agent Reinforcement Learning (MARL) system to simulate network attacks and automated defense on an 8-node network topology.
 
-*   **The Explorer (Attacker):** Uses a **Deep Q-Network (DQN)** to navigate an 8-node network topology. It is trained to find the most vulnerable path to a critical database, using real-world risk scores extracted from the CICIDS2017 dataset.
-*   **The Defender:** Uses **Proximal Policy Optimization (PPO)** to observe the network and mitigate the attack by dynamically blocking network edges without disrupting benign traffic.
+*   **The Explorer (Attacker):** Uses a **Deep Q-Network (DQN)** to navigate the 8-node graph and find a high-risk path to the target database, using port risk scores extracted from CICIDS2017 traffic data.
+*   **The Defender:** Uses **Proximal Policy Optimization (PPO)** to observe the network and mitigate the attack by selecting an edge to block.
 
-*   **Note on Data Formatting:** The data_loader.py script is specifically designed to parse the official CICIDS2017 MachineLearningCSV format. Because network flow datasets vary wildly in structure, using a custom or unformatted CSV may require modifying the pandas column parsing in data_loader.py.
+*   **Note on Data Formatting:** `data_loader.py` is designed to parse the CICIDS2017 MachineLearningCSV format (and the Zenodo cleaned subset included in `data/`). If you use a different CSV file, you may need to adjust the column parsing in `data_loader.py`.
 
-## 📂 Repository Structure
+## Repository Structure
 ```text
-├── data/                  # Place your CICIDS2017 CSV files here (e.g., Friday-WorkingHours...csv)
+├── data/
+│   ├── README.md                  # Data source and usage notes
+│   └── capture_bf_cleaned.csv     # Cleaned CICIDS2017 subset (Brute Force) used for demo
 ├── src/
-│   ├── data_loader.py     # Parses the real dataset to extract port risk scores
-│   ├── graph_builder.py   # Constructs the 8-node NetworkX graph and prints the Adjacency Matrix
-│   ├── network_env.py     # Custom Gymnasium environment (Sandbox) for the RL agents
-│   └── main.py            # Master script to train and test the DQN and PPO agents
-├── README.md              # Project documentation
-└── requirements.txt       # Required Python libraries
+│   ├── data_loader.py             # Parses the dataset to extract destination-port risk scores
+│   ├── graph_builder.py           # Constructs the 8-node NetworkX graph and prints the Adjacency Matrix
+│   ├── network_env.py             # Custom Gymnasium environment (sandbox) for the RL agents
+│   ├── test_environment.py        # Unit tests for the environment and graph
+│   └── main.py                    # Master script to train and test the DQN and PPO agents
+├── AI_use.md                      # AI usage disclosure and team contribution breakdown
+├── LICENSE                        # MIT License
+├── README.md                      # Project documentation
+└── requirements.txt               # Required Python libraries
 ```
-## 🛠️ Prerequisites & Installation
+
+## Prerequisites & Installation
 To run this project, you need Python 3.8+ installed.
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/your-username/Multi-Agent-Attack-Path-Discovery.git
-cd Multi-Agent-Attack-Path-Discovery
+git clone https://github.com/LWZ459/Multi-Agent-Attack-Path-Discovery-and-Mitigation-in-Network-Topologies-.git
+cd Multi-Agent-Attack-Path-Discovery-and-Mitigation-in-Network-Topologies-
 ```
 
 2. Install the required dependencies:
 ```bash
 pip install -r requirements.txt
 ```
-(If you don't have a requirements.txt, run: pip install gymnasium networkx pandas pyarrow stable-baselines3 shimmy)
+If you do not have `requirements.txt`, install directly with:
+```bash
+pip install gymnasium networkx pandas pyarrow stable-baselines3 shimmy
+```
 
-
-## 🚀 How to Run the Simulation
-Download the CICIDS2017 dataset from the Canadian Institute for Cybersecurity.
-
-Extract the MachineLearningCSV.zip folder and pick a dataset (e.g., Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv).
-
-Place the CSV file in the root directory (or update the file path in src/main.py).
-
-Run the main script from the root directory:
-
+## How to Run the Simulation
+1. Make sure the dataset file is inside the `data/` folder (for example, `data/capture_bf_cleaned.csv`, or one of the official CICIDS2017 daily CSVs such as `data/Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv`).
+2. Open `src/main.py` and check the file path passed to `get_port_risk_scores(...)`:
+```python
+risk_scores = get_port_risk_scores('data/capture_bf_cleaned.csv')
+```
+3. Run the main script from the repository root:
 ```bash
 python src/main.py
 ```
 
-## 🧪 Unit Testing
-To ensure the Gymnasium environment and graph structures are functioning correctly, we have included unit tests.
+If the dataset file is not found, `data_loader.py` falls back to default port risk scores so the environment still runs.
 
-To run the tests, navigate to the src folder and execute:
+## Unit Testing
+To verify that the Gymnasium environment and graph structures are functioning correctly, run:
 
 ```bash
 cd src
 python -m unittest test_environment.py
 ```
+(Or run `python test_environment.py` directly.)
 
-## 📊 How the Algorithm Works
-DQN Reward Shaping: The Explorer receives a reward of 100 * risk_score if it reaches the database, a penalty of -10 for hitting dead ends (like the file server), and a small positive reward +0.5 for exploring new nodes.
+## How the Algorithm Works
+*   **DQN Reward Shaping:** The Explorer receives `+100 * risk_score` when it reaches the database, `-10` for invalid moves, loops, or entering dead ends (like `file_server` or `admin_pc`), and `+0.5` for moving to a new valid node.
+*   **PPO Defender:** The Defender selects an edge to block after the Explorer finds a path. The code includes a penalty term intended to discourage blocking edges needed for benign traffic, though the current graph does not include an explicit benign-traffic model.
+*   **Ablation Study:** `AblatedNetworkAttackEnv` strips away the CICIDS2017 risk scores (flat `+100` reward on reaching the database) to compare behavior with and without the port-based scores.
 
-PPO Reward Hacking Prevention: The Defender is heavily penalized (-100) if it blocks critical benign traffic (e.g., the main router), ensuring it only blocks the attacker's path.
+## Dataset Sources
+*   **Official CICIDS2017 Dataset:** Canadian Institute for Cybersecurity, University of New Brunswick  
+    https://www.unb.ca/cic/datasets/ids-2017.html
+*   **Cleaned Subset (Zenodo):** Enriched CICIDS2017 Web Attacks Dataset  
+    https://zenodo.org/records/22330225 *(update this URL to the exact Zenodo record you downloaded from)*
 
-Ablation Study: The code includes an AblatedNetworkAttackEnv which strips away the CICIDS2017 risk scores to prove that the real-world data is mathematically necessary for the AI to make intelligent decisions.
+## Presentation Slides
+1. [Final Presentation Slides](https://docs.google.com/presentation/d/1rKqTq-TDEP7kCK51qjMme42I8FgTh8Xihi0o2Zqhr0Q/edit)
+2. [Alternate Slides](https://docs.google.com/presentation/d/1N7_QJrRWnOo6EI3nR7XuYNGSKO7N4OxNITo8eOoE6Uk/edit)
+3. [Earlier Draft Slides](https://docs.google.com/presentation/d/14DQoX5j0Kbp8ShttUN9NZtQMBsrCIcyPY8E_jj921PE/edit)
 
-## 📜 License
-This project is licensed under the MIT License.
+## License
+This project is licensed under the MIT License. See the `LICENSE` file for full details.
 
 Copyright (c) 2026 Linwei Zheng & Johir Hossain
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-google slide link:
-
-1. https://docs.google.com/presentation/d/1rKqTq-TDEP7kCK51qjMme42I8FgTh8Xihi0o2Zqhr0Q/edit?slide=id.h734512f4e3cb50f_0_0#slide=id.h734512f4e3cb50f_0_0
-
-2. https://docs.google.com/presentation/d/1N7_QJrRWnOo6EI3nR7XuYNGSKO7N4OxNITo8eOoE6Uk/edit?slide=id.p#slide=id.p
-
-3. https://docs.google.com/presentation/d/14DQoX5j0Kbp8ShttUN9NZtQMBsrCIcyPY8E_jj921PE/edit?slide=id.g336c95c0757_0_44#slide=id.g336c95c0757_0_44
+```
