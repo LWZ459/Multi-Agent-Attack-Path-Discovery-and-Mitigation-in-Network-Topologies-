@@ -13,8 +13,8 @@ This project implements a Multi-Agent Reinforcement Learning (MARL) system to si
 *   **Note on Data Formatting:** `data_loader.py` is designed to parse the CICIDS2017 MachineLearningCSV format (and the Zenodo cleaned subset included in `data/`). If you use a different CSV file, you may need to adjust the column parsing in `data_loader.py`.
 
 ## Repository Structure
-```markdown
 ```text
+```markdown
 ├── data/
 │   ├── README.md                  # Data source and usage notes
 │   └── capture_bf_cleaned.csv     # Cleaned CICIDS2017 subset (Brute Force) used for demo
@@ -90,4 +90,3 @@ python -m unittest test_environment.py
 This project is licensed under the MIT License. See the `LICENSE` file for full details.
 
 Copyright (c) 2026 Linwei Zheng & Johir Hossain
-```
