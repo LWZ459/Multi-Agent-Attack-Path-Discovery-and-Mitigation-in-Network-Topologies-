@@ -81,9 +81,9 @@ python -m unittest test_environment.py
     https://zenodo.org/records/22330225 *(update this URL to the exact Zenodo record you downloaded from)*
 
 ## Presentation Slides
-1. [Final Presentation Slides](https://docs.google.com/presentation/d/1rKqTq-TDEP7kCK51qjMme42I8FgTh8Xihi0o2Zqhr0Q/edit)
-2. [Alternate Slides](https://docs.google.com/presentation/d/1N7_QJrRWnOo6EI3nR7XuYNGSKO7N4OxNITo8eOoE6Uk/edit)
-3. [Earlier Draft Slides](https://docs.google.com/presentation/d/14DQoX5j0Kbp8ShttUN9NZtQMBsrCIcyPY8E_jj921PE/edit)
+1. [initial Slides](https://docs.google.com/presentation/d/1rKqTq-TDEP7kCK51qjMme42I8FgTh8Xihi0o2Zqhr0Q/edit)
+2. [Midpoint Slides](https://docs.google.com/presentation/d/1N7_QJrRWnOo6EI3nR7XuYNGSKO7N4OxNITo8eOoE6Uk/edit)
+3. [Final Slides](https://docs.google.com/presentation/d/14DQoX5j0Kbp8ShttUN9NZtQMBsrCIcyPY8E_jj921PE/edit)
 
 ## License
 This project is licensed under the MIT License. See the `LICENSE` file for full details.
